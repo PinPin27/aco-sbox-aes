@@ -50,33 +50,25 @@ st.markdown(
         border-right: 1px solid #E6E6E3;
     }
     .block-container {
-        padding-top: 1.4rem;
+        padding-top: 2.2rem;
         padding-bottom: 2.4rem;
         max-width: 1280px;
     }
     .hero-card {
-        position: relative;
-        overflow: hidden;
         background-color: #FFFFFF;
         border: 1px solid #E6E6E3;
         border-radius: 14px;
-        padding: 1.15rem 1.5rem 1.15rem 1.75rem;
+        padding: 1.2rem 1.5rem;
         margin-bottom: 1.15rem;
     }
-    .hero-card::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 5px;
-        background-color: #F16639;
-    }
     .hero-title {
+        display: inline-block;
         font-size: 1.55rem;
         font-weight: 700;
         color: #2A2924;
         margin: 0;
+        padding-bottom: 0.45rem;
+        border-bottom: 3px solid #F16639;
         letter-spacing: -0.01em;
     }
     .sidebar-card {
