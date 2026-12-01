@@ -34,64 +34,117 @@ from aco_engine import (
 
 st.set_page_config(
     page_title="ACO S-Box & AES-128 Cryptosystem",
-    page_icon="🔐",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ---------- Custom CSS untuk Tampilan Modern ----------
+# ---------- Custom CSS: Clean Light Palette (Flat, No Gradients, Full Numeric Display) ----------
 st.markdown(
     """
     <style>
+    .stApp {
+        background-color: #F6F6F6;
+        color: #2A2924;
+    }
+    section[data-testid="stSidebar"] {
+        background-color: #FFFFFF;
+        border-right: 1px solid #E6E6E3;
+    }
     .block-container {
         padding-top: 1.5rem;
-        padding-bottom: 2rem;
+        padding-bottom: 2.2rem;
     }
     .hero-card {
-        background: linear-gradient(135deg, rgba(0, 212, 170, 0.14) 0%, rgba(19, 28, 49, 0.95) 60%, rgba(56, 189, 248, 0.12) 100%);
-        border: 1px solid rgba(0, 212, 170, 0.30);
-        border-radius: 16px;
+        background-color: #FFFFFF;
+        border: 1px solid #E6E6E3;
+        border-left: 5px solid #F16639;
+        border-radius: 14px;
         padding: 1.35rem 1.6rem;
-        margin-bottom: 1.2rem;
+        margin-bottom: 1.15rem;
     }
     .hero-title {
-        font-size: 1.75rem;
+        font-size: 1.65rem;
         font-weight: 700;
-        color: #F8FAFC;
-        margin-bottom: 0.25rem;
+        color: #2A2924;
+        margin-bottom: 0.3rem;
+        letter-spacing: -0.01em;
     }
     .hero-sub {
-        font-size: 0.95rem;
-        color: #94A3B8;
+        font-size: 0.94rem;
+        color: #7A7974;
         margin-bottom: 0;
+        line-height: 1.5;
     }
-    .badge-ok {
+    .badge-coral {
         display: inline-block;
-        padding: 0.2rem 0.65rem;
+        padding: 0.22rem 0.7rem;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
-        background: rgba(0, 212, 170, 0.16);
-        color: #00D4AA;
-        border: 1px solid rgba(0, 212, 170, 0.4);
-        margin-right: 0.4rem;
+        background-color: #FFF3EE;
+        color: #F16639;
+        border: 1px solid #F7C5B3;
+        margin-right: 0.35rem;
+        margin-bottom: 0.35rem;
     }
-    .badge-info {
+    .badge-charcoal {
         display: inline-block;
-        padding: 0.2rem 0.65rem;
+        padding: 0.22rem 0.7rem;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
-        background: rgba(56, 189, 248, 0.15);
-        color: #38BDF8;
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        margin-right: 0.4rem;
+        background-color: #2A2924;
+        color: #FFFFFF;
+        margin-right: 0.35rem;
+        margin-bottom: 0.35rem;
     }
     div[data-testid="stMetric"] {
-        background-color: #131C31;
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        padding: 0.85rem 1rem;
+        background-color: #FFFFFF;
+        border: 1px solid #E6E6E3;
+        padding: 0.9rem 1.05rem;
         border-radius: 12px;
+    }
+    div[data-testid="stMetricLabel"] {
+        color: #7A7974 !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+    }
+    div[data-testid="stMetricValue"] {
+        color: #2A2924 !important;
+        font-size: 1.42rem !important;
+        font-weight: 700 !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        word-break: keep-all !important;
+        line-height: 1.25 !important;
+    }
+    div[data-testid="stMetricDelta"] {
+        color: #7A7974 !important;
+        font-size: 0.8rem !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+    div[data-testid="stMetricDelta"] svg {
+        display: none !important;
+    }
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 0.4rem;
+        background-color: #FFFFFF;
+        padding: 0.35rem;
+        border-radius: 12px;
+        border: 1px solid #E6E6E3;
+    }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 8px;
+        padding: 0.45rem 0.95rem;
+        color: #2A2924;
+        font-weight: 600;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #2A2924 !important;
+        color: #FFFFFF !important;
     }
     </style>
     """,
@@ -119,7 +172,7 @@ def get_preset_data():
             "metrics": r_aco1,
             "SM": sm_aco1,
             "BM": bm_aco1,
-            "desc": "S-box terbaik hasil optimasi Ant Colony Optimization (60 iterasi × 30 semut).",
+            "desc": "S-box terbaik hasil optimasi Ant Colony Optimization (60 iterasi x 30 semut).",
         },
         "AES Standar (Rijndael)": {
             "S": S_aes,
@@ -151,11 +204,11 @@ if "selected_aco_idx" not in st.session_state:
 
 # ---------- Sidebar ----------
 with st.sidebar:
-    st.markdown("## ⚙️ Kontrol S-Box Aktif")
+    st.markdown("### Kontrol S-Box Aktif")
     source_options = list(presets.keys())
     if st.session_state["aco_result"] is not None:
         source_options.insert(0, "Hasil ACO Live (Terbaru)")
-    source_options.append("Upload Custom CSV (16×16)")
+    source_options.append("Upload Custom CSV (16x16)")
 
     selected_source = st.selectbox("Pilih S-Box yang Digunakan:", source_options, index=0)
 
@@ -184,8 +237,8 @@ with st.sidebar:
         active_BM = item["BM"]
         active_desc = f"Hasil pencarian ACO live dengan konstanta C = {active_c} (0x{active_c:02X})."
 
-    elif selected_source == "Upload Custom CSV (16×16)":
-        up_csv = st.file_uploader("Upload file sbox.csv (16×16 desimal)", type=["csv"])
+    elif selected_source == "Upload Custom CSV (16x16)":
+        up_csv = st.file_uploader("Upload file sbox.csv (16x16 desimal)", type=["csv"])
         if up_csv is not None:
             try:
                 arr = pd.read_csv(up_csv, header=None).values.reshape(-1).astype(np.int64)
@@ -223,9 +276,9 @@ with st.sidebar:
     st.markdown("**Status Validitas Kriptografis**")
     st.markdown(
         f"""
-        <span class="badge-ok">{'Bijective ✓' if bij_ok else 'Non-Bijective ✗'}</span>
-        <span class="badge-ok">{'Balanced ✓' if bal_ok else 'Unbalanced ✗'}</span>
-        <span class="badge-info">Fixed Points: {len(fixed_pts)}</span>
+        <span class="badge-coral">{'Bijective: True' if bij_ok else 'Bijective: False'}</span>
+        <span class="badge-coral">{'Balanced: True' if bal_ok else 'Balanced: False'}</span>
+        <span class="badge-charcoal">Fixed Points: {len(fixed_pts)}</span>
         """,
         unsafe_allow_html=True,
     )
@@ -237,9 +290,9 @@ with st.sidebar:
 st.markdown(
     f"""
     <div class="hero-card">
-        <div class="hero-title">🔐 Konstruksi S-Box Dinamis Berbasis ACO & Enkripsi Citra AES-128</div>
+        <div class="hero-title">Konstruksi S-Box Dinamis Berbasis ACO & Enkripsi Citra AES-128</div>
         <p class="hero-sub">
-            Optimasi matriks afin & konstanta aditif pada Galois Field <b>GF(2⁸)</b> (<code>0x11B</code>) menggunakan
+            Optimasi matriks afin & konstanta aditif pada Galois Field <b>GF(2^8)</b> (<code>0x11B</code>) menggunakan
             <b>Ant Colony Optimization (ACO)</b>, evaluasi metrik kriptografi, serta uji enkripsi citra mode <b>ECB</b> & <b>CTR</b>.
             <br/>S-Box Aktif: <b>{active_name}</b>
         </p>
@@ -248,25 +301,31 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ---------- KPI Metrics Bar ----------
+# ---------- KPI Metrics Grid (2 Baris x 4 Kolom agar Seluruh Nominal Angka Terbaca Penuh) ----------
 aes_ref_metrics = presets["AES Standar (Rijndael)"]["metrics"]
 sac_imp = (aes_ref_metrics["SAC"] - active_metrics["SAC"]) / active_metrics["SAC"] * 100.0
 bsac_imp = (aes_ref_metrics["BIC_SAC"] - active_metrics["BIC_SAC"]) / active_metrics["BIC_SAC"] * 100.0
 
-c1, c2, c3, c4, c5, c6 = st.columns(6)
-c1.metric("Nonlinearity (NL)", f"{int(active_metrics['NL'])}", delta="Ideal: 112")
-c2.metric("SAC", f"{active_metrics['SAC']:.6f}", delta=f"{abs(active_metrics['SAC']-0.5):.6f} dari 0.5")
-c3.metric("BIC-NL", f"{active_metrics['BIC_NL']:.2f}", delta="Ideal: 112")
-c4.metric("BIC-SAC", f"{active_metrics['BIC_SAC']:.6f}", delta=f"{abs(active_metrics['BIC_SAC']-0.5):.6f} dari 0.5")
-c5.metric("LAP / DAP", f"{active_metrics['LAP']:.4f} / {active_metrics['DAP']:.4f}")
-c6.metric("Strength Value (SV)", f"{active_metrics['SV']:.6f}", delta=f"S = {active_metrics['S']:.7f}")
+row1_c1, row1_c2, row1_c3, row1_c4 = st.columns(4)
+row1_c1.metric("Nonlinearity (NL)", f"{int(active_metrics['NL'])}", delta="Ideal: 112")
+row1_c2.metric("SAC", f"{active_metrics['SAC']:.6f}", delta=f"Deviasi: {abs(active_metrics['SAC'] - 0.5):.6f}")
+row1_c3.metric("BIC-NL", f"{active_metrics['BIC_NL']:.2f}", delta="Ideal: 112.00")
+row1_c4.metric("BIC-SAC", f"{active_metrics['BIC_SAC']:.6f}", delta=f"Deviasi: {abs(active_metrics['BIC_SAC'] - 0.5):.6f}")
+
+row2_c1, row2_c2, row2_c3, row2_c4 = st.columns(4)
+row2_c1.metric("LAP", f"{active_metrics['LAP']:.6f}", delta="Linear Approx. Prob.")
+row2_c2.metric("DAP", f"{active_metrics['DAP']:.6f}", delta="Diff. Approx. Prob.")
+row2_c3.metric("Skor Objektif (S)", f"{active_metrics['S']:.7f}", delta="Target: mendekati 0")
+row2_c4.metric("Strength Value (SV)", f"{active_metrics['SV']:.6f}", delta="Ideal: 16.000000")
+
+st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
 
 # ---------- Navigation Tabs ----------
 tab1, tab2, tab3, tab4 = st.tabs([
-    "🐜 Optimasi ACO & Konvergensi",
-    "📊 Analisis S-Box & Benchmark",
-    "🔑 Simulasi AES-128 (Teks & NIST)",
-    "🖼️ Enkripsi Citra & Uji Keamanan",
+    "Optimasi ACO & Konvergensi",
+    "Analisis S-Box & Benchmark",
+    "Simulasi AES-128 (Teks & NIST)",
+    "Enkripsi Citra & Uji Keamanan",
 ])
 
 # ==================== TAB 1: ACO OPTIMIZER ====================
@@ -280,12 +339,12 @@ with tab1:
     col_p1, col_p2, col_p3, col_p4, col_p5 = st.columns(5)
     n_ants = col_p1.slider("Jumlah Semut (n_ants)", min_value=10, max_value=60, value=30, step=5)
     n_iter = col_p2.slider("Jumlah Iterasi (n_iter)", min_value=10, max_value=120, value=60, step=10)
-    rho = col_p3.slider("Evaporasi Feromon (ρ)", min_value=0.05, max_value=0.50, value=0.15, step=0.05)
+    rho = col_p3.slider("Evaporasi Feromon (rho)", min_value=0.05, max_value=0.50, value=0.15, step=0.05)
     seed_aco = col_p4.number_input("Seed ACO", min_value=1, max_value=9999, value=42, step=1)
     run_rs = col_p5.checkbox("Bandingkan Random Search", value=True)
 
-    if st.button("🚀 Jalankan Optimasi ACO Sekarang", type="primary"):
-        prog_bar = st.progress(0, text="Memulai koloni semut pada ruang pencarian GF(2⁸)...")
+    if st.button("Jalankan Optimasi ACO", type="primary"):
+        prog_bar = st.progress(0, text="Memulai koloni semut pada ruang pencarian GF(2^8)...")
 
         def on_step(it, total, best_f):
             prog_bar.progress(int(it / total * 100), text=f"Iterasi {it}/{total} | Skor objektif S terbaik = {best_f:.7f}")
@@ -306,11 +365,11 @@ with tab1:
             res["rs_hist"] = None
             res["rs_best"] = None
 
-        prog_bar.progress(100, text=f"Selesai! {res['n_eval']} S-box valid dievaluasi dalam {res['elapsed']:.2f} detik.")
+        prog_bar.progress(100, text=f"Selesai. {res['n_eval']} S-box valid dievaluasi dalam {res['elapsed']:.2f} detik.")
         st.session_state["aco_result"] = res
         st.session_state["selected_aco_idx"] = 0
         st.success(
-            f"✅ Berhasil mengevaluasi **{res['n_eval']}** S-box valid dalam **{res['elapsed']:.2f} detik**! "
+            f"Berhasil mengevaluasi **{res['n_eval']}** S-box valid dalam **{res['elapsed']:.2f} detik**. "
             f"Skor S terbaik = **{res['hist'][-1]:.7f}**. Pilih **'Hasil ACO Live (Terbaru)'** di sidebar untuk memakainya."
         )
 
@@ -324,7 +383,7 @@ with tab1:
                 y=res["hist"],
                 mode="lines+markers",
                 name="ACO (Ant Colony Optimization)",
-                line=dict(color="#00D4AA", width=2.5),
+                line=dict(color="#F16639", width=2.5),
             )
         )
         if res["rs_hist"]:
@@ -334,7 +393,7 @@ with tab1:
                     y=res["rs_hist"],
                     mode="lines",
                     name="Random Search (Baseline)",
-                    line=dict(color="#F59E0B", width=2, dash="dash"),
+                    line=dict(color="#2A2924", width=2, dash="dash"),
                 )
             )
         fig_conv.update_layout(
@@ -342,39 +401,41 @@ with tab1:
             xaxis_title=f"Iterasi (1 iterasi = {n_ants} evaluasi S-box valid)",
             yaxis_title="Nilai S Terbaik (log)",
             yaxis_type="log",
-            template="plotly_dark",
+            template="plotly_white",
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
             height=360,
             margin=dict(l=20, r=20, t=45, b=20),
         )
         st.plotly_chart(fig_conv, use_container_width=True)
 
-        st.markdown("#### 🏆 Top-5 Kandidat S-Box Terbaik Hasil ACO")
+        st.markdown("#### Top-5 Kandidat S-Box Terbaik Hasil ACO")
         top_rows = []
         for item in res["top"]:
             m = item["metrics"]
             top_rows.append({
                 "Kandidat": item["name"],
                 "Konstanta C": f"{item['c']} (0x{item['c']:02X})",
-                "NL": int(m["NL"]),
-                "SAC": round(m["SAC"], 6),
-                "BIC-NL": round(m["BIC_NL"], 4),
-                "BIC-SAC": round(m["BIC_SAC"], 6),
-                "LAP": round(m["LAP"], 6),
-                "DAP": round(m["DAP"], 6),
-                "Skor S": round(m["S"], 7),
-                "SV": round(m["SV"], 6),
+                "NL": f"{int(m['NL'])}",
+                "SAC": f"{m['SAC']:.6f}",
+                "BIC-NL": f"{m['BIC_NL']:.2f}",
+                "BIC-SAC": f"{m['BIC_SAC']:.6f}",
+                "LAP": f"{m['LAP']:.6f}",
+                "DAP": f"{m['DAP']:.6f}",
+                "Skor S": f"{m['S']:.7f}",
+                "SV": f"{m['SV']:.6f}",
             })
         st.dataframe(pd.DataFrame(top_rows), use_container_width=True, hide_index=True)
     else:
-        st.info("💡 Saat ini aplikasi menggunakan preset **ACO-1 (Optimal)** dari notebook. Klik tombol di atas jika ingin menjalankan simulasi ACO secara langsung dengan parameter kustom.")
+        st.info("Saat ini aplikasi menggunakan preset **ACO-1 (Optimal)** dari notebook. Klik tombol di atas jika ingin menjalankan simulasi ACO secara langsung dengan parameter kustom.")
 
 # ==================== TAB 2: S-BOX ANALYSIS & BENCHMARK ====================
 with tab2:
     col_left, col_right = st.columns([1.25, 1])
 
     with col_left:
-        st.subheader(f"Tabel Substitusi 16×16 — {active_name}")
-        fmt_mode = st.radio("Format Tampilan Tabel:", ["Hexadecimal (00–FF)", "Decimal (0–255)"], horizontal=True)
+        st.subheader(f"Tabel Substitusi 16x16 - {active_name}")
+        fmt_mode = st.radio("Format Tampilan Tabel:", ["Hexadecimal (00-FF)", "Decimal (0-255)"], horizontal=True)
         grid = active_S.reshape(16, 16)
         idx_labels = [f"{r:X}x" for r in range(16)]
         col_labels = [f"x{c:X}" for c in range(16)]
@@ -389,7 +450,7 @@ with tab2:
         dl1, dl2 = st.columns(2)
         csv_bytes = pd.DataFrame(grid).to_csv(header=False, index=False).encode("utf-8")
         dl1.download_button(
-            "⬇️ Unduh S-Box (.CSV)",
+            "Unduh S-Box (.CSV)",
             data=csv_bytes,
             file_name="sbox_aco.csv",
             mime="text/csv",
@@ -398,7 +459,7 @@ with tab2:
         npy_buf = io.BytesIO()
         np.save(npy_buf, active_S)
         dl2.download_button(
-            "⬇️ Unduh S-Box (.NPY)",
+            "Unduh S-Box (.NPY)",
             data=npy_buf.getvalue(),
             file_name="sbox_aco.npy",
             mime="application/octet-stream",
@@ -406,7 +467,7 @@ with tab2:
         )
 
     with col_right:
-        st.subheader("Matriks Afin K (8×8) & Properti Aljabar")
+        st.subheader("Matriks Afin K (8x8) & Properti Aljabar")
         if active_rows is not None:
             k_mat = rows_to_bit_matrix(active_rows)
             df_k = pd.DataFrame(
@@ -420,39 +481,40 @@ with tab2:
             st.info("Matriks afin K tidak tersedia untuk file CSV yang diunggah langsung.")
 
         st.subheader("Heatmap Matriks SAC & BIC-SAC")
-        hm_choice = st.radio("Pilih Matriks Distribusi Bit:", ["SAC Matrix (8×8)", "BIC-SAC Matrix (8×8)"], horizontal=True)
+        hm_choice = st.radio("Pilih Matriks Distribusi Bit:", ["SAC Matrix (8x8)", "BIC-SAC Matrix (8x8)"], horizontal=True)
         mat_to_plot = active_SM if hm_choice.startswith("SAC") else active_BM
         fig_hm = px.imshow(
             mat_to_plot,
-            text_auto=".4f",
-            color_continuous_scale="Tealgrn",
+            text_auto=".5f",
+            color_continuous_scale=["#FFFFFF", "#FAD5C8", "#F16639"],
             zmin=0.45,
             zmax=0.55,
             labels=dict(x="Bit Output", y="Bit Input / Pasangan", color="Probabilitas"),
         )
         fig_hm.update_layout(
-            template="plotly_dark",
+            template="plotly_white",
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
             height=360,
             margin=dict(l=10, r=10, t=25, b=10),
         )
         st.plotly_chart(fig_hm, use_container_width=True)
 
     st.markdown("---")
-    st.subheader("📈 Perbandingan Performa Kriptografis vs Literatur")
+    st.subheader("Perbandingan Performa Kriptografis vs Literatur")
     cmp_df = get_reference_table(active_name, active_metrics)
-    st.dataframe(
-        cmp_df.style.format({
-            "NL": "{:.0f}",
-            "SAC": "{:.6f}",
-            "BIC_NL": "{:.2f}",
-            "BIC_SAC": "{:.6f}",
-            "SV": "{:.6f}",
-        }),
-        use_container_width=True,
-    )
+    cmp_display = pd.DataFrame({
+        "NL": cmp_df["NL"].map(lambda v: f"{v:.0f}"),
+        "SAC": cmp_df["SAC"].map(lambda v: f"{v:.6f}"),
+        "BIC_NL": cmp_df["BIC_NL"].map(lambda v: f"{v:.2f}"),
+        "BIC_SAC": cmp_df["BIC_SAC"].map(lambda v: f"{v:.6f}"),
+        "SV": cmp_df["SV"].map(lambda v: f"{v:.6f}"),
+    }, index=cmp_df.index)
+    st.dataframe(cmp_display, use_container_width=True)
+
     b1, b2 = st.columns(2)
-    b1.info(f"📐 **Peningkatan SAC terhadap AES Standar:** `{sac_imp:+.6f}%` (lebih dekat ke nilai ideal `0.500000`)")
-    b2.info(f"📐 **Peningkatan BIC-SAC terhadap AES Standar:** `{bsac_imp:+.6f}%` (lebih dekat ke nilai ideal `0.500000`)")
+    b1.info(f"**Peningkatan SAC terhadap AES Standar:** `{sac_imp:+.6f}%` (lebih dekat ke nilai ideal `0.500000`)")
+    b2.info(f"**Peningkatan BIC-SAC terhadap AES Standar:** `{bsac_imp:+.6f}%` (lebih dekat ke nilai ideal `0.500000`)")
 
 # ==================== TAB 3: AES-128 TEXT & NIST VECTOR ====================
 with tab3:
@@ -470,20 +532,20 @@ with tab3:
     v1, v2, v3 = st.columns(3)
     v1.success(
         f"**NIST Vector (AES Standar)**\n\n`{ct_std_hex}`\n\n"
-        f"Status: {'VALID ✓' if ct_std_hex == '69c4e0d86a7b0430d8cdb78070b4c55a' else 'MISMATCH'}"
+        f"Status: {'VALID' if ct_std_hex == '69c4e0d86a7b0430d8cdb78070b4c55a' else 'MISMATCH'}"
     )
     v2.info(f"**Output ({active_name})**\n\n`{ct_act_hex}`\n\nSubstitusi & Key Schedule Dinamis")
     v3.success(f"**Verifikasi Dekripsi Invers**\n\nPlaintext kembali 100% identik: **{dec_ok}**")
 
     st.markdown("---")
-    st.markdown("#### ✍️ Uji Enkripsi & Dekripsi Pesan Teks")
+    st.markdown("#### Uji Enkripsi & Dekripsi Pesan Teks")
     tc1, tc2 = st.columns(2)
     key_hex_txt = tc1.text_input("Kunci AES-128 (32 karakter Hex / 16 byte):", value="2b7e151628aed2a6abf7158809cf4f3c")
     mode_txt = tc2.selectbox("Mode Operasi Blok:", ["CTR (Counter Mode)", "ECB (Electronic Codebook)"])
     nonce_hex_txt = st.text_input("Nonce Mode CTR (16 karakter Hex / 8 byte):", value="0001020304050607")
-    plain_msg = st.text_area("Masukkan Pesan Plaintext:", value="Implementasi S-Box dinamis berbasis Ant Colony Optimization pada algoritma AES-128!")
+    plain_msg = st.text_area("Masukkan Pesan Plaintext:", value="Implementasi S-Box dinamis berbasis Ant Colony Optimization pada algoritma AES-128.")
 
-    if st.button("🔒 Enkripsi & Dekripsi Pesan"):
+    if st.button("Enkripsi & Dekripsi Pesan"):
         try:
             key_b = bytes.fromhex(key_hex_txt.strip())
             nonce_b = bytes.fromhex(nonce_hex_txt.strip())
@@ -546,65 +608,70 @@ with tab4:
         # Uji kunci salah total
         wrong_dec = ctr_crypt(AES128(bytes(16), active_S), C_ctr, nonce_img)
 
-        st.markdown("#### 🖼️ Visualisasi Hasil Enkripsi & Dekripsi")
+        st.markdown("#### Visualisasi Hasil Enkripsi & Dekripsi")
         r1 = st.columns(3)
-        r1[0].image(P, caption=f"1. Citra Asli ({shape[1]}×{shape[0]})", use_container_width=True)
-        r1[1].image(to_img(C_ecb_std), caption="2. Cipher ECB — AES Standar", use_container_width=True)
-        r1[2].image(to_img(C_ecb), caption=f"3. Cipher ECB — {active_name}", use_container_width=True)
+        r1[0].image(P, caption=f"1. Citra Asli ({shape[1]}x{shape[0]})", use_container_width=True)
+        r1[1].image(to_img(C_ecb_std), caption="2. Cipher ECB - AES Standar", use_container_width=True)
+        r1[2].image(to_img(C_ecb), caption=f"3. Cipher ECB - {active_name}", use_container_width=True)
 
         r2 = st.columns(3)
-        r2[0].image(to_img(C_ctr), caption=f"4. Cipher CTR — {active_name}", use_container_width=True)
+        r2[0].image(to_img(C_ctr), caption=f"4. Cipher CTR - {active_name}", use_container_width=True)
         r2[1].image(to_img(D_ecb), caption="5. Dekripsi ECB (Lossless)", use_container_width=True)
         r2[2].image(to_img(D_ctr), caption="6. Dekripsi CTR (Lossless)", use_container_width=True)
 
         mse_val = float(np.mean((P.astype(float) - to_img(D_ctr).astype(float)) ** 2))
-        psnr_str = "∞ dB (Identik 100%)" if mse_val == 0 else f"{10 * np.log10(255**2 / mse_val):.2f} dB"
+        psnr_str = "Tak Hingga dB (Identik 100%)" if mse_val == 0 else f"{10 * np.log10(255**2 / mse_val):.2f} dB"
 
         s1, s2, s3 = st.columns(3)
         s1.success(f"Dekripsi ECB == Asli: **{np.array_equal(D_ecb, flat)}**")
         s2.success(f"Dekripsi CTR == Asli: **{np.array_equal(D_ctr, flat)}** | PSNR: **{psnr_str}**")
-        s3.warning(f"Uji Kunci Salah Identik? **{np.array_equal(wrong_dec, flat)}**")
+        s3.warning(f"Uji Kunci Salah Identik: **{np.array_equal(wrong_dec, flat)}**")
 
-        st.markdown("#### 📐 Tabel Metrik Keamanan Citra (Entropi, Korelasi Piksel, NPCR & UACI)")
+        st.markdown("#### Tabel Metrik Keamanan Citra (Entropi, Korelasi Piksel, NPCR & UACI)")
         sec_rows = []
         for label, c_vec, c2_vec in [
             ("Citra Asli (Plaintext)", flat, None),
-            ("ECB — AES Standar", C_ecb_std[:n], None),
-            (f"ECB — {active_name}", C_ecb[:n], C_ecb_k2[:n]),
-            (f"CTR — {active_name}", C_ctr, C_ctr_k2),
+            ("ECB - AES Standar", C_ecb_std[:n], None),
+            (f"ECB - {active_name}", C_ecb[:n], C_ecb_k2[:n]),
+            (f"CTR - {active_name}", C_ctr, C_ctr_k2),
         ]:
             im_c = c_vec.reshape(shape)
+            ent_v = shannon_entropy(c_vec)
+            ch_v = corr_adj(im_c, "h")
+            cv_v = corr_adj(im_c, "v")
             row_dict = {
-                "Entropi Shannon (Ideal ≈ 8.0)": shannon_entropy(c_vec),
-                "Korelasi Horizontal (Ideal ≈ 0)": corr_adj(im_c, "h"),
-                "Korelasi Vertikal (Ideal ≈ 0)": corr_adj(im_c, "v"),
+                "Entropi Shannon (Ideal ~ 8.0)": f"{ent_v:.6f}",
+                "Korelasi Horizontal (Ideal ~ 0)": f"{ch_v:.6f}",
+                "Korelasi Vertikal (Ideal ~ 0)": f"{cv_v:.6f}",
             }
             if c2_vec is not None:
                 npcr_v, uaci_v = npcr_uaci(c_vec, c2_vec)
-                row_dict["NPCR % (Sensitivitas Kunci)"] = npcr_v
-                row_dict["UACI % (Sensitivitas Kunci)"] = uaci_v
+                row_dict["NPCR % (Sensitivitas Kunci)"] = f"{npcr_v:.4f}%"
+                row_dict["UACI % (Sensitivitas Kunci)"] = f"{uaci_v:.4f}%"
             else:
-                row_dict["NPCR % (Sensitivitas Kunci)"] = np.nan
-                row_dict["UACI % (Sensitivitas Kunci)"] = np.nan
+                row_dict["NPCR % (Sensitivitas Kunci)"] = "-"
+                row_dict["UACI % (Sensitivitas Kunci)"] = "-"
             sec_rows.append(pd.Series(row_dict, name=label))
 
         df_sec = pd.DataFrame(sec_rows)
-        st.dataframe(df_sec.round(5), use_container_width=True)
+        st.dataframe(df_sec, use_container_width=True)
 
-        st.markdown("#### 📊 Distribusi Histogram Intensitas Piksel")
+        st.markdown("#### Distribusi Histogram Intensitas Piksel")
         h1, h2, h3 = st.columns(3)
         for col_h, title_h, vec_h, color_h in [
-            (h1, "Histogram Citra Asli", flat, "#38BDF8"),
-            (h2, "Histogram Cipher ECB", C_ecb[:n], "#F59E0B"),
-            (h3, "Histogram Cipher CTR", C_ctr, "#00D4AA"),
+            (h1, "Histogram Citra Asli", flat, "#2A2924"),
+            (h2, "Histogram Cipher ECB", C_ecb[:n], "#8C8B86"),
+            (h3, "Histogram Cipher CTR", C_ctr, "#F16639"),
         ]:
             counts = np.bincount(vec_h, minlength=256)
             fig_h = go.Figure(go.Bar(x=list(range(256)), y=counts, marker_color=color_h))
             fig_h.update_layout(
                 title=title_h,
-                xaxis_title="Nilai Piksel (0–255)",
+                xaxis_title="Nilai Piksel (0-255)",
                 yaxis_title="Frekuensi",
-                template="plotly_dark",
+                template="plotly_white",
+                paper_bgcolor="#FFFFFF",
+                plot_bgcolor="#FFFFFF",
                 height=280,
                 margin=dict(l=15, r=15, t=40, b=20),
             )
@@ -615,7 +682,7 @@ with tab4:
         buf_c = io.BytesIO()
         Image.fromarray(to_img(C_ctr)).save(buf_c, format="PNG")
         d1.download_button(
-            "⬇️ Unduh Cipher Image CTR (.PNG)",
+            "Unduh Cipher Image CTR (.PNG)",
             data=buf_c.getvalue(),
             file_name="cipher_ctr.png",
             mime="image/png",
@@ -624,7 +691,7 @@ with tab4:
         buf_d = io.BytesIO()
         Image.fromarray(to_img(D_ctr)).save(buf_d, format="PNG")
         d2.download_button(
-            "⬇️ Unduh Decrypted Image (.PNG)",
+            "Unduh Decrypted Image (.PNG)",
             data=buf_d.getvalue(),
             file_name="decrypted.png",
             mime="image/png",
