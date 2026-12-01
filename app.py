@@ -55,12 +55,22 @@ st.markdown(
         max-width: 1280px;
     }
     .hero-card {
+        position: relative;
+        overflow: hidden;
         background-color: #FFFFFF;
         border: 1px solid #E6E6E3;
-        border-left: 5px solid #F16639;
         border-radius: 14px;
-        padding: 1.15rem 1.5rem;
+        padding: 1.15rem 1.5rem 1.15rem 1.75rem;
         margin-bottom: 1.15rem;
+    }
+    .hero-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        background-color: #F16639;
     }
     .hero-title {
         font-size: 1.55rem;
